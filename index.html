@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>اختبار علامات الترقيم — Punctuation Quiz (150)</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  /* Simple responsive design with light/dark toggle */
+  :root{
+    --bg:#f6f8fb; --card:#ffffff; --text:#0f172a; --muted:#6b7280; --accent:#0b5fff;
+    --success:#0f766e; --danger:#b91c1c; --glass: rgba(255,255,255,0.6);
+  }
+  [data-theme="dark"]{
+    --bg:#0b1220; --card:#07101b; --text:#e6eef8; --muted:#9aa9bf; --accent:#7aa2ff;
+    --success:#34d399; --danger:#ff7b7b; --glass: rgba(255,255,255,0.04);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui; background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased;}
+  .container{max-width:1100px;margin:18px auto;padding:14px;}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  h1{margin:0;font-size:1.05rem}
+  .desc{color:var(--muted);font-size:0.92rem}
+  .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button{padding:9px 12px;border-radius:10px;border:0;cursor:pointer;font-weight:700}
+  .btn-primary{background:var(--accent);color:white;box-shadow:0 6px 18px rgba(11,95,255,0.12)}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid rgba(0,0,0,0.06)}
+  .btn-danger{background:var(--danger);color:white}
+  .toggle{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:999px;background:var(--glass);border:1px solid rgba(0,0,0,0.04)}
+  .badge{font-size:0.88rem;color:var(--muted)}
+
+  main.card{background:var(--card);padding:12px;border-radius:12px;box-shadow:0 10px 30px rgba(2,6,23,0.06);max-height:75vh;overflow:auto}
+  .question{padding:12px;border-radius:10px;margin-bottom:10px;background:linear-gradient(180deg, rgba(128,170,255,0.02), transparent);direction: ltr;}
+  .q-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .q-left{display:flex;align-items:center;gap:10px}
+  .q-num{background:var(--accent);color:white;padding:8px 10px;border-radius:8px;font-weight:800;min-width:44px;text-align:center}
+  .q-text{font-weight:700}
+  .options{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  label.option{display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;background:transparent;border:1px solid transparent;cursor:pointer}
+  label.option input{transform:scale(1.02)}
+  label.option:hover{background:rgba(11,95,255,0.03);border-color:rgba(11,95,255,0.05)}
+  input.fill{width:100%;padding:8px;border:1px solid #e6e9ef;border-radius:8px}
+  .explain{margin-top:8px;padding:10px;border-radius:8px;background:rgba(0,0,0,0.03);display:none;color:var(--muted);font-size:0.95rem}
+  .explain.show{display:block}
+  .result-badge{display:inline-block;padding:6px 10px;border-radius:999px;font-weight:800;font-size:0.87rem}
+  .correct{background:var(--success);color:#023;box-shadow:0 3px 8px rgba(16,185,129,0.08)}
+  .wrong{background:var(--danger);color:#3a0000;box-shadow:0 3px 8px rgba(185,28,28,0.08)}
+  footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .score{font-weight:900}
+  .small{font-size:0.86rem;color:var(--muted)}
+
+  @media (max-width:760px){
+    .q-head{flex-direction:column;align-items:flex-start}
+    main.card{max-height:none}
+  }
+</style>
+</head>
+<body data-theme="light">
+  <div class="container">
+    <header>
+      <div>
+        <h1>اختبار علامات الترقيم — Punctuation Quiz (150)</h1>
+        <div class="desc">مزيج: اختيار من متعدد — صح/خطأ — أكمل الفراغ. الإجابات تظهر بعد الضغط على "عرض النتائج".</div>
+      </div>
+
+      <div class="controls">
+        <div class="toggle" id="themeToggle" title="تبديل الوضع الفاتح/الداكن">
+          <span id="themeIcon">🌞</span>
+          <span class="small">الوضع</span>
+        </div>
+        <button id="showBtn" class="btn-primary">عرض النتائج</button>
+        <button id="resetBtn" class="btn-ghost">إعادة تعيين</button>
+        <div class="badge small" id="scoreBox"></div>
+      </div>
+    </header>
+
+    <main class="card" id="quizArea" aria-live="polite">
+      <!-- الأسئلة ستُعرض هنا -->
+    </main>
+
+    <footer>
+      <div class="small">ملحوظة: الإجابات محفوظة داخل التطبيق لكن مخفية حتى تعرضها بنفسك. التصميم متجاوب للهواتف.</div>
+      <div class="small">محمد خالد — Quiz Generator</div>
+    </footer>
+  </div>
+
+<script>
+/* ======== بيانات الأسئلة (150) ========
+   مزيج MCQ, True/False, Fill
+   الإجابات موجودة هنا (مخفية حتى تعرض) — عند العرض يتم إظهار الإجابة والشرح.
+   يمكنك تعديل النصوص أو الإضافات حسب الحاجة.
+*/
+
+const questions = [
+  {id:1,type:"mcq",q:"Which punctuation mark ends a declarative sentence?", options:["comma","period","semicolon","colon"], answer:"period", explanation:"A declarative sentence ends with a period (full stop)."},
+  {id:2,type:"mcq",q:"Which punctuation is used to separate items in a list?", options:["colon","comma","dash","ellipsis"], answer:"comma", explanation:"Commas separate items in a list."},
+  {id:3,type:"mcq",q:"Which mark introduces a list or an explanation?", options:["semicolon","colon","parenthesis","hyphen"], answer:"colon", explanation:"A colon often introduces lists or explanations."},
+  {id:4,type:"mcq",q:"Which punctuation connects independent but related clauses?", options:["comma","period","semicolon","colon"], answer:"semicolon", explanation:"A semicolon links related independent clauses without a conjunction."},
+  {id:5,type:"mcq",q:"Which mark ends a direct question?", options:["period","question mark","exclamation mark","comma"], answer:"question mark", explanation:"Questions end with a question mark."},
+  {id:6,type:"mcq",q:"Which mark shows strong feeling or command?", options:["comma","exclamation mark","period","colon"], answer:"exclamation mark", explanation:"An exclamation mark shows strong emotion or emphasis."},
+  {id:7,type:"mcq",q:"Which punctuation encloses direct speech?", options:["brackets","parentheses","quotation marks","slash"], answer:"quotation marks", explanation:"Quotation marks enclose direct quotations and speech."},
+  {id:8,type:"mcq",q:"Which mark shows possession or contractions?", options:["apostrophe","hyphen","dash","ellipsis"], answer:"apostrophe", explanation:"An apostrophe marks possession (John's) or contractions (don't)."},
+  {id:9,type:"mcq",q:"Which punctuation encloses additional information or an aside?", options:["parentheses","comma","colon","quotation marks"], answer:"parentheses", explanation:"Parentheses enclose extra or parenthetical information."},
+  {id:10,type:"mcq",q:"Which is a long dash used to set off phrases—longer than a hyphen?", options:["hyphen","en dash","dash (em dash)","comma"], answer:"dash (em dash)", explanation:"An em dash is long and sets off phrases or adds emphasis."},
+  {id:11,type:"mcq",q:"Which shorter mark joins compound words like 'well-known'?", options:["hyphen","dash","slash","colon"], answer:"hyphen", explanation:"Hyphens join compound adjectives or words."},
+  {id:12,type:"mcq",q:"Which punctuation shows omitted words or a pause? (like 'Wait...')", options:["ellipsis","period","comma","semicolon"], answer:"ellipsis", explanation:"An ellipsis (…) indicates omission or trailing off."},
+  {id:13,type:"mcq",q:"Which brackets are typically used for editorial comments inside quotes?", options:["parentheses","square brackets","angle brackets","curly braces"], answer:"square brackets", explanation:"Square brackets [ ] show editorial insertions inside quoted text."},
+  {id:14,type:"mcq",q:"Which punctuation separates alternatives (e.g. and/or)?", options:["slash","comma","colon","semicolon"], answer:"slash", explanation:"A slash (/) separates alternatives or options."},
+  {id:15,type:"mcq",q:"Which punctuation is correct for this contraction: cant -> __", options:["cant'","can't","c'ant","can`t"], answer:"can't", explanation:"An apostrophe replaces the missing letter: can't."},
+  {id:16,type:"mcq",q:"Which punctuation appears in dates like 2020/05/10?", options:["hyphen","slash","colon","comma"], answer:"slash", explanation:"Slashes separate date components (in some formats)."},
+  {id:17,type:"mcq",q:"Which punctuation can introduce a quotation?", options:["comma","colon","semicolon","hyphen"], answer:"comma", explanation:"A comma often introduces short quotations; a colon can introduce longer ones."},
+  {id:18,type:"mcq",q:"Which punctuation separates clauses when a coordinating conjunction is absent?", options:["period","semicolon","comma","colon"], answer:"semicolon", explanation:"Semicolons separate independent clauses without a conjunction."},
+  {id:19,type:"mcq",q:"Which punctuation is used before a list when introducing it with a complete sentence?", options:["comma","colon","semicolon","hyphen"], answer:"colon", explanation:"Use a colon after an independent clause to introduce a list."},
+  {id:20,type:"mcq",q:"Which punctuation is correct in the phone pattern 555-1234?", options:["slash","hyphen","dash","period"], answer:"hyphen", explanation:"Hyphens are commonly used in phone number formatting."},
+
+  {id:21,type:"tf",q:"You should always use a comma before 'and' in a simple two-item list.", answer:false, explanation:"With two items, a comma before 'and' is optional; it's required in Oxford comma style for three+ items."},
+  {id:22,type:"tf",q:"A semicolon can be used instead of a period to join two closely related sentences.", answer:true, explanation:"Semicolons join closely related independent clauses."},
+  {id:23,type:"tf",q:"Quotation marks are used for titles of books in English.", answer:false, explanation:"Book titles are usually italicized; quotation marks are for short works (articles, poems)."},
+  {id:24,type:"tf",q:"An apostrophe is used to form plurals of regular nouns.", answer:false, explanation:"Apostrophes are not used to form plurals (except rare signages)."},
+  {id:25,type:"tf",q:"Parentheses can contain whole sentences.", answer:true, explanation:"Parentheses may contain complete sentences; punctuation inside follows rules."},
+  {id:26,type:"tf",q:"A dash and a hyphen are the same thing.", answer:false, explanation:"Dashes (—) are longer than hyphens (-) and serve different purposes."},
+  {id:27,type:"tf",q:"You should use a comma after an introductory phrase.", answer:true, explanation:"A comma often follows introductory phrases for clarity."},
+  {id:28,type:"tf",q:"Ellipsis should always be exactly three dots with no spaces.", answer:false, explanation:"Formatting of ellipses can vary; spacing depends on the style guide."},
+  {id:29,type:"tf",q:"A colon can follow a verb to introduce a list.", answer:false, explanation:"Avoid a colon immediately after a verb in many style guides; use after a complete clause."},
+  {id:30,type:"tf",q:"Commas are used to separate adjectives that independently describe a noun.", answer:true, explanation:"Coordinate adjectives are separated by commas."},
+  {id:31,type:"tf",q:"Use quotation marks for emphasis.", answer:false, explanation:"Quotation marks are not for emphasis; italics or bold are better."},
+  {id:32,type:"tf",q:"Semicolons can separate items in a complex list that already contain commas.", answer:true, explanation:"Semicolons separate complex list items to avoid confusion."},
+  {id:33,type:"tf",q:"A question mark should go inside quotation marks if the question is part of the quoted material.", answer:true, explanation:"Punctuation relative to quotation depends on whether the quoted text itself is a question."},
+  {id:34,type:"tf",q:"Hyphens are used to form compound adjectives before nouns.", answer:true, explanation:"Hyphens often join compound adjectives placed before nouns."},
+  {id:35,type:"tf",q:"You should place commas between a subject and its verb.", answer:false, explanation:"Generally, do not place a comma between subject and verb."},
+  {id:36,type:"tf",q:"Use parentheses to show explanatory material that is not part of the main sentence.", answer:true, explanation:"Parentheses indicate supplementary information."},
+  {id:37,type:"tf",q:"A colon can replace 'that is' or 'namely' before an explanation.", answer:true, explanation:"Colons often introduce explanations, similar to 'namely'."},
+  {id:38,type:"tf",q:"You should add a comma after 'however' when it begins a sentence.", answer:true, explanation:"A comma commonly follows introductory 'however' when it means 'nevertheless'."},
+  {id:39,type:"tf",q:"Brackets [ ] can be used to show an editor's change inside a quote.", answer:true, explanation:"Square brackets are used for editorial insertions or clarifications in quotations."},
+  {id:40,type:"tf",q:"A slash can replace 'and' or 'or' in formal writing.", answer:false, explanation:"Slashes are informal; avoid them in formal prose."},
+
+  {id:41,type:"fill",q:"Fill: Use a ___ to show that letters are missing in a contraction like do not → don't.", answer:["apostrophe","'"], explanation:"An apostrophe replaces omitted letters in contractions."},
+  {id:42,type:"fill",q:"Fill: A ___ ends a sentence and signals a full stop.", answer:["period","full stop","."], explanation:"A period (full stop) ends declarative sentences."},
+  {id:43,type:"fill",q:"Fill: Put a ___ between independent clauses joined by a conjunction when necessary.", answer:["comma",","], explanation:"A comma is used before coordinating conjunctions joining independent clauses."},
+  {id:44,type:"fill",q:"Fill: Use a ___ to show trailing off or omitted text.", answer:["ellipsis","...","…"], explanation:"An ellipsis indicates omission or trailing off."},
+  {id:45,type:"fill",q:"Fill: To show possession for plural nouns ending in 's', add an ___ after the s (e.g., the players' coach).", answer:["apostrophe","'"], explanation:"For plural nouns ending in s, add apostrophe after s to show possession."},
+  {id:46,type:"fill",q:"Fill: Use ___ to enclose a phrase inserted into a sentence (—like this—).", answer:["dash","em dash","—"], explanation:"Em dashes set off parenthetical thoughts."},
+  {id:47,type:"fill",q:"Fill: Use ___ to connect compound words like 'state-of-the-art'.", answer:["hyphen","-"], explanation:"Hyphens join parts of compound words."},
+  {id:48,type:"fill",q:"Fill: Use ___ to introduce a quotation or list after an independent clause.", answer:["colon",":"], explanation:"A colon introduces quotations or lists following a complete clause."},
+  {id:49,type:"fill",q:"Fill: Use ___ to show emphasis or titles of short works like articles in some styles.", answer:["quotation marks","quotes","\" \""], explanation:"Quotation marks enclose short works or direct speech."},
+  {id:50,type:"fill",q:"Fill: Place a ___ after an introductory adverbial phrase (e.g., After the rain, ...).", answer:["comma",","], explanation:"A comma often follows introductory adverbial phrases."},
+
+  {id:51,type:"mcq",q:"Choose correct punctuation: She said ___I'll be there soon___.", options:['"','“','No quotes needed',"('')"], answer:'"', explanation:"Direct speech should be enclosed in quotation marks."},
+  {id:52,type:"mcq",q:"Choose correct: Which shows omitted letters in 'it is' → ___?", options:["its","it's","it s","its'"], answer:"it's", explanation:"'it's' is contraction of 'it is'."},
+  {id:53,type:"mcq",q:"Choose correct: Which punctuation goes between hours and minutes like 10:30 ?", options:["comma","colon","period","slash"], answer:"colon", explanation:"Colons separate hours and minutes."},
+  {id:54,type:"mcq",q:"Choose correct: How to write ranges like pages 12–15?", options:["hyphen","en dash","slash","colon"], answer:"en dash", explanation:"Ranges typically use an en dash (–), though hyphen is often used in casual text."},
+  {id:55,type:"mcq",q:"Choose correct: 'She asked, Do you come here often?' — Where should the question mark be?", options:["Inside quotes","Outside quotes","Both sides","No question mark"], answer:"Inside quotes", explanation:"If the quoted material is a question, the question mark goes inside the quotation marks."},
+  {id:56,type:"mcq",q:"Choose correct: Which punctuation to use in 'Wait — what?'", options:["comma","semicolon","dash","colon"], answer:"dash", explanation:"A dash creates a sudden break or emphasis before 'what'."},
+  {id:57,type:"mcq",q:"Choose correct: Which is correct plural possessive: the children's toys or childrens' toys?", options:["children's","childrens'","children","children s"], answer:"children's", explanation:"Irregular plural 'children' takes apostrophe + s for possession."},
+  {id:58,type:"mcq",q:"Choose correct: Which punctuation separates clauses with conjunctive adverbs (however, therefore)?", options:["comma","semicolon + comma","colon","dash"], answer:"semicolon + comma", explanation:"Use semicolon before and comma after conjunctive adverbs between independent clauses."},
+  {id:59,type:"mcq",q:"Choose: In email addresses, which symbol appears? (e.g., user@example.com)", options:["slash","ampersand","at sign","hash"], answer:"at sign", explanation:"The '@' sign appears in email addresses."},
+  {id:60,type:"mcq",q:"Which punctuation is used in this citation style: (Smith, 2020)?", options:["parentheses","brackets","braces","angle brackets"], answer:"parentheses", explanation:"Parentheses enclose citation info in many styles."},
+  {id:61,type:"mcq",q:"Which punctuation should be used to offset a nonessential clause?", options:["commas","colons","semicolons","slashes"], answer:"commas", explanation:"Nonessential clauses are set off by commas."},
+  {id:62,type:"mcq",q:"Which punctuation follows a greeting in a formal letter (Dear Sir___)?", options:["comma","colon","period","semicolon"], answer:"comma", explanation:"Formal letters often use a comma (or colon in very formal contexts)."},
+  {id:63,type:"mcq",q:"Which punctuation is correct for a parenthetical that appears mid-sentence?", options:["parentheses","commas","dashes","all can be correct"], answer:"all can be correct", explanation:"Parenthesis, commas, or dashes can set off parenthetical elements depending on emphasis."},
+  {id:64,type:"mcq",q:"In programming contexts, which punctuation separates directory levels like /home/user?", options:["backslash","slash","colon","semicolon"], answer:"slash", explanation:"Forward slash (/) separates directories in Unix-like paths."},
+  {id:65,type:"mcq",q:"Which punctuation is often used to indicate dialogue in novels (US style)?", options:["double quotation marks","single quotation marks","italics","parentheses"], answer:"double quotation marks", explanation:"US style typically uses double quotation marks for dialogue."},
+  {id:66,type:"mcq",q:"Which punctuation is used to mark omitted words within a quotation [example ... more]?", options:["comma","ellipsis","semicolon","colon"], answer:"ellipsis", explanation:"Ellipsis indicates omitted words in a quotation."},
+  {id:67,type:"mcq",q:"Which punctuation cannot start a sentence in formal writing?", options:["semicolon","comma","colon","dash"], answer:"semicolon", explanation:"Starting a sentence with a semicolon is incorrect; it's a clause-joining mark."},
+  {id:68,type:"mcq",q:"Which punctuation is correct in contractions like 'you've'?", options:["semicolon","apostrophe","hyphen","colon"], answer:"apostrophe", explanation:"Apostrophes mark omitted letters in contractions."},
+  {id:69,type:"mcq",q:"Which punctuation is used in math fractions like 1/2?", options:["slash","hyphen","colon","semicolon"], answer:"slash", explanation:"A slash shows fractions in inline text."},
+  {id:70,type:"mcq",q:"Which punctuation is used between city and state (New York, NY)?", options:["comma","colon","slash","semicolon"], answer:"comma", explanation:"Commas separate place names like city and state."},
+  {id:71,type:"mcq",q:"Which punctuation marks the start and end of a parenthetical? (e.g., (like this))", options:["parentheses","brackets","quotes","hyphen"], answer:"parentheses", explanation:"Parentheses enclose parenthetical content."},
+  {id:72,type:"mcq",q:"Which punctuation helps to join words like 'twenty-one'?", options:["dash","hyphen","en dash","em dash"], answer:"hyphen", explanation:"Hyphens join compound numbers."},
+  {id:73,type:"mcq",q:"Which punctuation is commonly used in code comments to start a comment in many languages '// comment'?", options:["slash","hash","asterisk","semicolon"], answer:"slash", explanation:"Double slash '//' starts single-line comments in languages like JS."},
+  {id:74,type:"mcq",q:"Which punctuation often follows an introductory quotation (She said, '...')?", options:["comma","colon","semicolon","hyphen"], answer:"comma", explanation:"A comma typically introduces short quotations."},
+  {id:75,type:"mcq",q:"Which punctuation connects compound adjectives when they come before a noun?", options:["comma","hyphen","semicolon","colon"], answer:"hyphen", explanation:"Hyphens join compound adjectives before a noun."},
+  {id:76,type:"mcq",q:"Which punctuation is used to include stage directions in scripts (e.g., [laughs])?", options:["parentheses","brackets","hyphen","asterisk"], answer:"brackets", explanation:"Square brackets often include stage directions or editorial notes."},
+  {id:77,type:"mcq",q:"Which punctuation separates hours and minutes in time notation 9:00 AM?", options:["colon","period","comma","hyphen"], answer:"colon", explanation:"Colon separates hours and minutes."},
+  {id:78,type:"mcq",q:"Which punctuation is used in URLs (https://example.com)?", options:["semicolon","colon","slash","comma"], answer:"slash", explanation:"URLs use '://' then slashes to separate segments."},
+  {id:79,type:"mcq",q:"Which punctuation often replaces a missing word in informal writing e.g., 'Well, ___'? ", options:["ellipsis","question mark","comma","colon"], answer:"ellipsis", explanation:"Ellipsis can show trailing off or hesitation."},
+  {id:80,type:"mcq",q:"Which punctuation would show a parenthetical aside with more emphasis (—aside—)?", options:["commas","parentheses","dashes","brackets"], answer:"dashes", explanation:"Dashes add emphasis to parenthetical asides."},
+
+  {id:81,type:"tf",q:"Use a comma to separate a city and a country in the same sentence.", answer:true, explanation:"Commas separate place components (e.g., Cairo, Egypt)."},
+  {id:82,type:"tf",q:"You should put periods inside quotation marks always in British English.", answer:false, explanation:"US places periods inside quotes often; British rules differ and may place punctuation logically."},
+  {id:83,type:"tf",q:"An apostrophe is required to show possession for singular nouns.", answer:true, explanation:"Singular possessive uses apostrophe + s (the girl's book)."},
+  {id:84,type:"tf",q:"A colon can be used between hour and minute in time.", answer:true, explanation:"Colons separate hours and minutes (e.g., 14:30)."},
+  {id:85,type:"tf",q:"Hyphens are used in compound numbers twenty-one to ninety-nine.", answer:true, explanation:"Compound numbers between 21 and 99 use hyphens."},
+  {id:86,type:"tf",q:"You should use a comma before 'because' always.", answer:false, explanation:"Commas before 'because' depend on clarity and meaning; not always required."},
+  {id:87,type:"tf",q:"Quotation marks can be single or double depending on style.", answer:true, explanation:"Some styles prefer single quotes (British) or double quotes (US)."},
+  {id:88,type:"tf",q:"An em dash can replace parentheses for emphasis.", answer:true, explanation:"Em dashes can be used instead of parentheses to add emphasis."},
+  {id:89,type:"tf",q:"You should use commas to separate every adjective in a list of three or more.", answer:true, explanation:"Oxford comma usage recommends commas between list items; style-dependent."},
+  {id:90,type:"tf",q:"Square brackets can indicate translations inside quoted foreign text.", answer:true, explanation:"Square brackets can show editorial translations or clarifications inside quotes."},
+
+  {id:91,type:"fill",q:"Fill: Combine: 'He is a well ___ man.' (Use hyphenated adjective) -> 'well-___'", answer:["known","known."], explanation:"'well-known' is hyphenated as a compound adjective before a noun."},
+  {id:92,type:"fill",q:"Fill: Correct contraction for 'they are' -> ___", answer:["they're","theyre"], explanation:"They are → they're (apostrophe replaces 'a')."},
+  {id:93,type:"fill",q:"Fill: Put a ___ after 'However' when it starts a sentence meaning 'nevertheless'.", answer:["comma",","], explanation:"A comma commonly follows introductory 'however' when it means 'nevertheless'."},
+  {id:94,type:"fill",q:"Fill: Use ___ to enclose stage directions in subtitles like [applause].", answer:["brackets","[ ]"], explanation:"Square brackets are used for actions or sounds in transcripts."},
+  {id:95,type:"fill",q:"Fill: Use ___ between clauses when you need a stronger break than a comma but not a period.", answer:["semicolon",";"], explanation:"A semicolon provides a pause stronger than a comma."},
+  {id:96,type:"fill",q:"Fill: To show possession of plural nouns not ending in 's' like 'children', use ___", answer:["apostrophe + s","'s","'s"], explanation:"Irregular plurals take 's (children's)."},
+  {id:97,type:"fill",q:"Fill: Place a ___ before 'for example' when introducing examples.", answer:["comma",","], explanation:"A comma often precedes 'for example' in mid-sentence."},
+  {id:98,type:"fill",q:"Fill: To show omitted material in quoted academic text, use ___", answer:["ellipsis","..."], explanation:"Ellipsis indicates omission in quotations."},
+  {id:99,type:"fill",q:"Fill: Use ___ to connect related numbers like 'pre- and post-war' (the connector between prefixes).", answer:["hyphen","-"], explanation:"Hyphens connect prefixes and words in such constructions."},
+  {id:100,type:"fill",q:"Fill: Place a ___ after a salutation in informal letters (e.g., Hi John___)", answer:["comma",","], explanation:"Informal salutations often use a comma."},
+
+  {id:101,type:"mcq",q:"Pick punctuation: He asked, 'Are you coming?' She replied, 'Yes.' Which is correct about punctuation placement?", options:["Put both question and period outside quotes","Keep punctuation inside each quote","Remove the inner period","Only keep the question mark"], answer:"Keep punctuation inside each quote", explanation:"Punctuation stays inside the respective quotation marks for each quoted sentence."},
+  {id:102,type:"mcq",q:"Choose: Which is used to form possessive of names ending with s (e.g., James)?", options:["James's","James'","Either depending on style","No possessive"], answer:"Either depending on style", explanation:"Styles differ: both James's and James' are accepted by different guides."},
+  {id:103,type:"mcq",q:"Choose: Which punctuation is used to mark omitted letters in dialect writing e.g., 'goin''?", options:["apostrophe","comma","period","hyphen"], answer:"apostrophe", explanation:"Apostrophes indicate omitted letters."},
+  {id:104,type:"tf",q:"A comma always follows 'however' when used in the middle of a sentence.", answer:false, explanation:"Comma use with 'however' depends on sentence function."},
+  {id:105,type:"mcq",q:"Which punctuation often precedes a subtitle in a title (e.g., Main Title: Subtitle)?", options:["comma","colon","dash","semicolon"], answer:"colon", explanation:"Colons commonly separate main titles and subtitles."},
+  {id:106,type:"mcq",q:"Which punctuation is used in phone extensions like 555-1234 x 56?", options:["x","slash","parentheses","colon"], answer:"parentheses", explanation:"Extensions are often shown with 'x' or in parentheses depending on style."},
+  {id:107,type:"mcq",q:"Which punctuation is recommended for emphasis in informal texts (e.g., Wow!)?", options:["period","exclamation mark","semicolon","comma"], answer:"exclamation mark", explanation:"Exclamation marks show strong feeling or excitement."},
+  {id:108,type:"mcq",q:"Which punctuation is correct for academic citations inside text (Smith [2010])?", options:["parentheses","brackets","slash","colon"], answer:"parentheses", explanation:"Parentheses are standard for in-text citations; brackets may be used within quotes."},
+  {id:109,type:"tf",q:"Use commas to set off a nonrestrictive clause.", answer:true, explanation:"Nonrestrictive clauses are set off by commas."},
+  {id:110,type:"mcq",q:"Choose: Which punctuation indicates interruption or abrupt change in dialogue 'I was going to—'?", options:["comma","ellipsis","dash","semicolon"], answer:"dash", explanation:"A dash marks an abrupt interruption."},
+  {id:111,type:"mcq",q:"Which punctuation do you use in phone international codes +44 20 7123 4567?", options:["plus sign and spaces","slashes","commas","colons"], answer:"plus sign and spaces", explanation:"International numbers use + sign; separators vary by style."},
+  {id:112,type:"mcq",q:"Which punctuation is used to enclose stage directions in plays (e.g., [Exit stage left])?", options:["parentheses","brackets","quotes","hyphen"], answer:"brackets", explanation:"Brackets often show directions or editorial notes."},
+  {id:113,type:"mcq",q:"Which punctuation should not be used between subject and verb?", options:["comma","semicolon","hyphen","colon"], answer:"comma", explanation:"A comma usually should not separate subject and main verb."},
+  {id:114,type:"mcq",q:"Which punctuation is commonly typed as '--' when an em dash isn't available?", options:["hyphen","double hyphen","colon","semicolon"], answer:"double hyphen", explanation:"Two hyphens are sometimes used to approximate an em dash in plain text."},
+  {id:115,type:"mcq",q:"Which punctuation is used to separate clauses when listing complex items with internal commas?", options:["colon","semicolon","dash","parentheses"], answer:"semicolon", explanation:"Semicolons separate complex list items that contain commas."},
+  {id:116,type:"mcq",q:"Which punctuation is used in programming to end statements in languages like C and JavaScript?", options:["comma","semicolon","period","colon"], answer:"semicolon", explanation:"Semicolons terminate statements in many programming languages."},
+  {id:117,type:"mcq",q:"Which punctuation is used to denote inches e.g., 6\" ?", options:["apostrophe","double quote","slash","comma"], answer:"double quote", explanation:"Double quote symbol (\") denotes inches; single quote (') denotes feet."},
+  {id:118,type:"tf",q:"You can use ellipsis to create suspense in dialogue.", answer:true, explanation:"Ellipses can create suspense or trailing off in dialogue."},
+  {id:119,type:"mcq",q:"Which punctuation is used to form contractions like 'we'll'?", options:["apostrophe","hyphen","dash","comma"], answer:"apostrophe", explanation:"Apostrophes replace omitted letters in contractions."},
+  {id:120,type:"mcq",q:"Which punctuation would you use to show alternatives in legal writing (and/or)?", options:["slash","semicolon","comma","colon"], answer:"slash", explanation:"Slashes show alternatives; in legal writing 'and/or' is common."},
+  {id:121,type:"mcq",q:"Which punctuation is correct for the abbreviation 'etc.' ?", options:["period after etc","comma after etc always","no period","semicolon"], answer:"period after etc", explanation:"'etc.' uses a period as abbreviation for 'et cetera'."},
+  {id:122,type:"tf",q:"You should use a comma before a coordinating conjunction joining two independent clauses.", answer:true, explanation:"Place a comma before coordinating conjunctions joining independent clauses."},
+  {id:123,type:"mcq",q:"Which punctuation often encloses phonetic pronunciation /fəˈnɛtɪk/?", options:["slashes","brackets","parentheses","quotes"], answer:"slashes", explanation:"Forward slashes commonly enclose phonetic transcriptions."},
+  {id:124,type:"mcq",q:"Which punctuation would you use for a parenthetical after a sentence that stands alone?", options:["period inside parentheses",".)", "parentheses then period outside", "comma"], answer:"parentheses then period outside", explanation:"If parentheses contain a sentence fragment, punctuation rules vary; often the period goes outside if the parenthetical is not a full sentence."},
+  {id:125,type:"mcq",q:"Which punctuation marks the omission of text at the end of a quotation?", options:["period","ellipsis","comma","semicolon"], answer:"ellipsis", explanation:"Ellipsis indicates omitted text at the end or middle of a quote."},
+  {id:126,type:"tf",q:"An em dash can replace commas around a nonessential phrase.", answer:true, explanation:"Em dashes can substitute commas for emphasis around a nonessential phrase."},
+  {id:127,type:"mcq",q:"Which punctuation is used to indicate a parent-child relationship in mathematics like f(x)?", options:["parentheses","brackets","braces","colon"], answer:"parentheses", explanation:"Parentheses enclose function arguments like f(x)."},
+  {id:128,type:"mcq",q:"Which punctuation is often used in subtitles to separate speaker names and dialogue (e.g., JOHN: Hi)?", options:["comma","colon","semicolon","dash"], answer:"colon", explanation:"Colons often follow speaker names in scripts/subtitles."},
+  {id:129,type:"mcq",q:"Which punctuation is used to show a quote within a quote in US style?", options:["double then single quotes","single then double quotes","no nested quotes","brackets"], answer:"double then single quotes", explanation:"US style: primary double quotes, nested single quotes."},
+  {id:130,type:"mcq",q:"Which is used to show parenthetical plurals like 'he/she'?", options:["slash","hyphen","comma","parentheses"], answer:"slash", explanation:"Slashes indicate alternatives (he/she)."},
+
+  {id:131,type:"tf",q:"Commas are used to set off nonessential appositives.", answer:true, explanation:"Appositives that are nonessential are set off by commas."},
+  {id:132,type:"mcq",q:"In British English, single quotes are often used for primary quotations. (Choose True/False)", options:["True","False"], answer:"True", explanation:"British convention often uses single quotes as primary quotation marks."},
+  {id:133,type:"fill",q:"Fill: Replace the blank with punctuation: Hello___ How are you?", answer:[",","comma"], explanation:"A comma separates the greeting from the rest: 'Hello, how are you?'"},
+  {id:134,type:"mcq",q:"Which punctuation is used to indicate omitted letters in dialect 'rock 'n' roll'?", options:["apostrophe","hyphen","comma","period"], answer:"apostrophe", explanation:"Apostrophes mark omitted letters in colloquial forms."},
+  {id:135,type:"mcq",q:"Which punctuation can be used to add parenthetical emphasis: 'The answer — surprisingly — was yes.'", options:["comma","dash","semicolon","colon"], answer:"dash", explanation:"Dashes add emphasis to the parenthetical 'surprisingly'."},
+  {id:136,type:"tf",q:"You can use parentheses inside parentheses directly.", answer:false, explanation:"Nested parentheses are usually avoided; use brackets for inner parenthetical."},
+  {id:137,type:"mcq",q:"Which punctuation is used to separate author and title in bibliographies often with a period?", options:["comma","period","colon","semicolon"], answer:"period", explanation:"Bibliographic styles vary; sentences often end with periods between fields."},
+  {id:138,type:"mcq",q:"Which punctuation is used to mark a footnote reference in text?", options:["asterisk or superscript number","comma","semicolon","bracket"], answer:"asterisk or superscript number", explanation:"Footnotes use superscript numbers or symbols like *."},
+  {id:139,type:"fill",q:"Fill: In contractions, the apostrophe replaces the ___ letters.", answer:["omitted","missing","removed"], explanation:"Apostrophes replace omitted letters in contractions."},
+  {id:140,type:"mcq",q:"Which punctuation is commonly used in programming for arrays [1,2,3]?", options:["parentheses","brackets","braces","angle brackets"], answer:"brackets", explanation:"Square brackets denote arrays in many languages."},
+  {id:141,type:"mcq",q:"Which punctuation would you use to separate clauses when a coordinating conjunction is present? (e.g., I came, and I saw.)", options:["comma","semicolon","colon","dash"], answer:"comma", explanation:"When two independent clauses are joined by a coordinating conjunction, use a comma before the conjunction."},
+  {id:142,type:"tf",q:"Use a comma to set off introductory adverbs.", answer:true, explanation:"Introductory adverbial phrases are often followed by a comma."},
+  {id:143,type:"mcq",q:"Which punctuation is used to denote inches and feet: 6'2\" ?", options:["apostrophe for feet and double quote for inches","comma","period","slash"], answer:"apostrophe for feet and double quote for inches", explanation:"' denotes feet; \" denotes inches."},
+  {id:144,type:"fill",q:"Fill: To indicate a list that follows a complete sentence, use a ___.", answer:["colon",":"], explanation:"A colon introduces a list after an independent clause."},
+  {id:145,type:"mcq",q:"Which punctuation in editing indicates a word should be inserted [word]?", options:["parentheses","brackets","quotes","ellipsis"], answer:"brackets", explanation:"Brackets show inserted words or editorial notes."},
+  {id:146,type:"mcq",q:"Which punctuation is used to show a pause in poetry or dramatic lines (—)?", options:["hyphen","em dash","colon","comma"], answer:"em dash", explanation:"Em dash indicates dramatic pause or interruption."},
+  {id:147,type:"mcq",q:"Which punctuation is used to join independent clauses with a conjunctive adverb (e.g., 'however') correctly?", options:["semicolon then comma","comma then semicolon","colon then comma","dash then comma"], answer:"semicolon then comma", explanation:"Use semicolon before and comma after conjunctive adverbs linking clauses."},
+  {id:148,type:"tf",q:"You should never use a comma between two adjectives that are not coordinate.", answer:true, explanation:"Do not use commas between adjectives that are not coordinate descriptors."},
+  {id:149,type:"mcq",q:"Which punctuation is used in scientific units like m/s?", options:["slash","hyphen","colon","comma"], answer:"slash", explanation:"Slash denotes 'per' in units (meters per second: m/s)."},
+  {id:150,type:"mcq",q:"Which punctuation is used to show quoted material inside a headline where quotes may be omitted?", options:["single quotes","double quotes","no quotes","brackets"], answer:"no quotes", explanation:"Headlines often omit quotes for brevity, style-dependent."}
+];
+
+/* ======== Render questions to the page ======== */
+const quizArea = document.getElementById('quizArea');
+
+function createQuestionElement(q){
+  const wrapper = document.createElement('div');
+  wrapper.className = 'question';
+  wrapper.id = `q-${q.id}`;
+
+  // header
+  const head = document.createElement('div');
+  head.className = 'q-head';
+
+  const left = document.createElement('div');
+  left.className = 'q-left';
+  const num = document.createElement('div'); num.className='q-num'; num.textContent = q.id;
+  const qtext = document.createElement('div'); qtext.className='q-text'; qtext.textContent = q.q;
+
+  left.appendChild(num); left.appendChild(qtext);
+  head.appendChild(left);
+
+  wrapper.appendChild(head);
+
+  // options area
+  const opts = document.createElement('div'); opts.className='options';
+  if(q.type === 'mcq'){
+    q.options.forEach((opt,idx)=>{
+      const id = `q${q.id}_opt${idx}`;
+      const label = document.createElement('label');
+      label.className = 'option';
+      label.htmlFor = id;
+      label.innerHTML = `<input type="radio" name="q${q.id}" id="${id}" value="${opt}"> <span>${opt}</span>`;
+      opts.appendChild(label);
+    });
+  } else if(q.type === 'tf'){
+    ['True','False'].forEach((t,idx)=>{
+      const id = `q${q.id}_tf${idx}`;
+      const label = document.createElement('label');
+      label.className = 'option';
+      label.htmlFor = id;
+      label.innerHTML = `<input type="radio" name="q${q.id}" id="${id}" value="${t.toLowerCase()}"> <span>${t}</span>`;
+      opts.appendChild(label);
+    });
+  } else if(q.type === 'fill'){
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.name = `q${q.id}`;
+    input.className = 'fill';
+    input.placeholder = 'اكتب إجابتك هنا';
+    opts.appendChild(input);
+  }
+
+  wrapper.appendChild(opts);
+
+  // explanation (hidden)
+  const expl = document.createElement('div');
+  expl.className = 'explain';
+  expl.id = `expl-${q.id}`;
+  expl.innerHTML = `<strong>الإجابة الصحيحة:</strong> <span id="correct-${q.id}">--</span><br><strong>السبب:</strong> <span class="explain-text">${q.explanation}</span>`;
+  wrapper.appendChild(expl);
+
+  return wrapper;
+}
+
+// render all
+questions.forEach(q => {
+  quizArea.appendChild(createQuestionElement(q));
+});
+
+/* ======== Utility functions ======== */
+function normalize(s){ return String(s||'').trim().toLowerCase().replace(/["'‘’“”]/g,"").replace(/\s+/g," "); }
+
+function checkOne(q){
+  const name = `q${q.id}`;
+  let userVal = null;
+  if(q.type === 'mcq' || q.type === 'tf'){
+    const inputs = document.getElementsByName(name);
+    for(const inp of inputs) if(inp.checked) { userVal = inp.value; break; }
+  } else if(q.type === 'fill'){
+    const inp = document.getElementsByName(name)[0];
+    if(inp) userVal = inp.value;
+  }
+  let correct = false;
+  let correctLabel = '';
+  if(q.type === 'mcq'){
+    correctLabel = q.answer;
+    if(userVal !== null) correct = normalize(userVal) === normalize(q.answer);
+  } else if(q.type === 'tf'){
+    correctLabel = q.answer ? 'true' : 'false';
+    if(userVal !== null) correct = normalize(userVal) === String(q.answer);
+  } else if(q.type === 'fill'){
+    const accepted = Array.isArray(q.answer) ? q.answer : [q.answer];
+    correctLabel = accepted.join(' / ');
+    if(userVal !== null){
+      for(const a of accepted){
+        if(normalize(a) === normalize(userVal)){ correct = true; break; }
+      }
+    }
+  }
+  const answered = userVal !== null && userVal !== '';
+  return {correct, correctLabel, answered};
+}
+
+/* ======== Actions: show results, reset, theme toggle ======== */
+const showBtn = document.getElementById('showBtn');
+const resetBtn = document.getElementById('resetBtn');
+const scoreBox = document.getElementById('scoreBox');
+const themeToggle = document.getElementById('themeToggle');
+const themeIcon = document.getElementById('themeIcon');
+
+function revealAnswers(){
+  let correctCount = 0, answeredCount = 0;
+  questions.forEach(q=>{
+    const res = checkOne(q);
+    const expl = document.getElementById(`expl-${q.id}`);
+    const correctSpan = document.getElementById(`correct-${q.id}`);
+    // set correct text (not visible until show)
+    if(q.type === 'mcq') correctSpan.textContent = q.answer;
+    else if(q.type === 'tf') correctSpan.textContent = q.answer ? 'True' : 'False';
+    else if(q.type === 'fill') correctSpan.textContent = (Array.isArray(q.answer) ? q.answer.join(' / ') : q.answer);
+
+    // show explanation
+    expl.classList.add('show');
+
+    // add badge to question
+    const qel = document.getElementById(`q-${q.id}`);
+    const old = qel.querySelector('.result-badge');
+    if(old) old.remove();
+    const badge = document.createElement('span');
+    badge.className = 'result-badge ' + (res.correct ? 'correct' : 'wrong');
+    badge.textContent = res.correct ? 'صح' : 'غلط';
+    qel.querySelector('.q-head').appendChild(badge);
+
+    if(res.answered) answeredCount++;
+    if(res.correct) correctCount++;
+  });
+
+  scoreBox.innerHTML = `النتيجة: ${correctCount} / ${questions.length} — (أجبت على ${answeredCount})`;
+  // scroll to top so user sees score
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function resetAll(){
+  questions.forEach(q=>{
+    if(q.type==='mcq' || q.type==='tf'){
+      const inputs = document.getElementsByName(`q${q.id}`);
+      for(const inp of inputs) inp.checked = false;
+    } else {
+      const inp = document.getElementsByName(`q${q.id}`)[0];
+      if(inp) inp.value = '';
+    }
+    // hide explanation & remove badges
+    const expl = document.getElementById(`expl-${q.id}`);
+    if(expl) expl.classList.remove('show');
+    const qel = document.getElementById(`q-${q.id}`);
+    const old = qel.querySelector('.result-badge');
+    if(old) old.remove();
+    const correctSpan = document.getElementById(`correct-${q.id}`);
+    if(correctSpan) correctSpan.textContent = '--';
+  });
+  scoreBox.innerHTML = '';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* Theme toggle */
+function setTheme(t){
+  document.body.setAttribute('data-theme', t);
+  themeIcon.textContent = t === 'dark' ? '🌙' : '🌞';
+}
+themeToggle.addEventListener('click', ()=>{
+  const cur = document.body.getAttribute('data-theme') || 'light';
+  const next = cur === 'light' ? 'dark' : 'light';
+  setTheme(next);
+});
+
+/* Buttons */
+showBtn.addEventListener('click', revealAnswers);
+resetBtn.addEventListener('click', resetAll);
+
+/* Accessibility: Ctrl/Cmd + Enter to submit */
+document.addEventListener('keydown', (e)=>{
+  if((e.ctrlKey || e.metaKey) && e.key === 'Enter') revealAnswers();
+});
+
+/* initial theme from system preference (optional) */
+(function initTheme(){
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  setTheme(prefersDark ? 'dark' : 'light');
+})();
+</script>
+</body>
+</html>
